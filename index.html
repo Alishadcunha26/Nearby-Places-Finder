@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Discover nearby cafes, restaurants, gyms and more. Find the best places around you with real-time maps and ratings.">
+    <title>NearbySpot — Discover Places Around You</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Leaflet CSS (OpenStreetMap library) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-logo" id="nav-logo">
+                <span class="logo-icon">📍</span>
+                <span class="logo-text">NearbySpot</span>
+            </a>
+            <div class="nav-links">
+                <a href="#explore" class="nav-link active" id="nav-explore" data-view="explore">Explore</a>
+                <a href="#favorites" class="nav-link" id="nav-favorites" data-view="favorites">
+                    Favorites
+                    <span class="fav-badge" id="fav-badge">0</span>
+                </a>
+            </div>
+            <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">
+                <span class="theme-icon" id="theme-icon">🌙</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===== HERO SECTION ===== -->
+    <header class="hero" id="hero">
+        <div class="hero-bg-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+        </div>
+        <div class="hero-content">
+            <h1 class="hero-title">
+                Discover Amazing Places
+                <span class="hero-accent">Near You</span>
+            </h1>
+            <p class="hero-subtitle">Find the best cafes, restaurants, gyms and more — all around your current
+                location.</p>
+
+            <!-- Search Bar -->
+            <div class="search-container" id="search-container">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" class="search-input" id="search-input"
+                        placeholder="Search for cafes, restaurants, gyms..." autocomplete="off">
+                    <button class="search-btn" id="search-btn">Search</button>
+                </div>
+                <!-- Quick Category Pills -->
+                <div class="category-pills" id="category-pills">
+                    <button class="pill active" data-category="restaurant" id="pill-restaurant">🍽️ Restaurants</button>
+                    <button class="pill" data-category="cafe" id="pill-cafe">☕ Cafes</button>
+                    <button class="pill" data-category="gym" id="pill-gym">💪 Gyms</button>
+                    <button class="pill" data-category="bar" id="pill-bar">🍸 Bars</button>
+                    <button class="pill" data-category="park" id="pill-park">🌳 Parks</button>
+                    <button class="pill" data-category="hospital" id="pill-hospital">🏥 Hospitals</button>
+                    <button class="pill" data-category="pharmacy" id="pill-pharmacy">💊 Pharmacy</button>
+                    <button class="pill" data-category="mall" id="pill-mall">🛍️ Malls</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content" id="main-content">
+
+        <!-- ===== EXPLORE VIEW ===== -->
+        <section class="explore-view" id="explore-view">
+
+            <!-- Filters -->
+            <div class="filters-bar" id="filters-bar">
+                <div class="filters-container">
+                    <div class="filter-group">
+                        <label class="filter-label" for="filter-distance">Distance</label>
+                        <select class="filter-select" id="filter-distance">
+                            <option value="0">All</option>
+                            <option value="1">Under 1 km</option>
+                            <option value="2" selected>Under 2 km</option>
+                            <option value="5">Under 5 km</option>
+                            <option value="10">Under 10 km</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label" for="filter-rating">Min Rating</label>
+                        <select class="filter-select" id="filter-rating">
+                            <option value="0">All</option>
+                            <option value="3">3+ ⭐</option>
+                            <option value="3.5">3.5+ ⭐</option>
+                            <option value="4">4+ ⭐</option>
+                            <option value="4.5">4.5+ ⭐</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label" for="filter-open">Has Name</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="filter-open">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <button class="filter-reset-btn" id="filter-reset">Reset Filters</button>
+                </div>
+            </div>
+
+            <!-- Map & Results Layout -->
+            <div class="content-layout" id="content-layout">
+
+                <!-- Map Section -->
+                <div class="map-section" id="map-section">
+                    <div class="map-wrapper">
+                        <div id="map" class="map-container"></div>
+                        <button class="recenter-btn" id="recenter-btn" title="Re-center map">
+                            <span>◎</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="results-section" id="results-section">
+                    <div class="results-header">
+                        <h2 class="results-title" id="results-title">Nearby Places</h2>
+                        <span class="results-count" id="results-count">0 places found</span>
+                    </div>
+
+                    <!-- Loading Skeletons -->
+                    <div class="skeleton-grid" id="skeleton-grid">
+                        <div class="skeleton-card">
+                            <div class="skeleton-img"></div>
+                            <div class="skeleton-text"></div>
+                            <div class="skeleton-text short"></div>
+                        </div>
+                        <div class="skeleton-card">
+                            <div class="skeleton-img"></div>
+                            <div class="skeleton-text"></div>
+                            <div class="skeleton-text short"></div>
+                        </div>
+                        <div class="skeleton-card">
+                            <div class="skeleton-img"></div>
+                            <div class="skeleton-text"></div>
+                            <div class="skeleton-text short"></div>
+                        </div>
+                        <div class="skeleton-card">
+                            <div class="skeleton-img"></div>
+                            <div class="skeleton-text"></div>
+                            <div class="skeleton-text short"></div>
+                        </div>
+                        <div class="skeleton-card">
+                            <div class="skeleton-img"></div>
+                            <div class="skeleton-text"></div>
+                            <div class="skeleton-text short"></div>
+                        </div>
+                        <div class="skeleton-card">
+                            <div class="skeleton-img"></div>
+                            <div class="skeleton-text"></div>
+                            <div class="skeleton-text short"></div>
+                        </div>
+                    </div>
+
+                    <!-- Results Grid -->
+                    <div class="results-grid" id="results-grid"></div>
+
+                    <!-- Empty State -->
+                    <div class="empty-state hidden" id="empty-state">
+                        <div class="empty-icon">🗺️</div>
+                        <h3>No places found</h3>
+                        <p>Try adjusting your filters or searching for something else.</p>
+                    </div>
+
+                    <!-- Error State -->
+                    <div class="error-state hidden" id="error-state">
+                        <div class="error-icon">⚠️</div>
+                        <h3 id="error-title">Something went wrong</h3>
+                        <p id="error-message">Please check your connection and try again.</p>
+                        <button class="retry-btn" id="retry-btn">Try Again</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== FAVORITES VIEW ===== -->
+        <section class="favorites-view hidden" id="favorites-view">
+            <div class="favorites-header">
+                <h2 class="favorites-title">❤️ Your Saved Places</h2>
+                <p class="favorites-subtitle">Places you've saved for later.</p>
+                <button class="clear-favs-btn hidden" id="clear-favs-btn">Clear All</button>
+            </div>
+            <div class="favorites-grid" id="favorites-grid"></div>
+            <div class="favorites-empty" id="favorites-empty">
+                <div class="empty-icon">💝</div>
+                <h3>No favorites yet</h3>
+                <p>Start exploring and save places you love!</p>
+                <button class="go-explore-btn" id="go-explore-btn">Start Exploring</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===== PLACE DETAIL MODAL ===== -->
+    <div class="modal-overlay hidden" id="modal-overlay">
+        <div class="modal" id="place-modal">
+            <button class="modal-close" id="modal-close">✕</button>
+            <div class="modal-img" id="modal-img"></div>
+            <div class="modal-body">
+                <h2 class="modal-title" id="modal-title">Place Name</h2>
+                <div class="modal-meta">
+                    <span class="modal-rating" id="modal-rating">⭐ 4.5</span>
+                    <span class="modal-distance" id="modal-distance">📍 1.2 km</span>
+                    <span class="modal-status" id="modal-status">🏷️ Type</span>
+                </div>
+                <p class="modal-address" id="modal-address">123 Example Street</p>
+                <div class="modal-actions">
+                    <button class="modal-save-btn" id="modal-save-btn">❤️ Save to Favorites</button>
+                    <a class="modal-directions-btn" id="modal-directions-btn" href="#" target="_blank">🧭 Get
+                        Directions</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TOAST NOTIFICATIONS ===== -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- ===== LOCATION PERMISSION PROMPT ===== -->
+    <div class="location-prompt hidden" id="location-prompt">
+        <div class="prompt-card">
+            <div class="prompt-icon">📍</div>
+            <h3>Enable Location Access</h3>
+            <p>We need your location to find nearby places. Please allow location access in your browser.</p>
+            <button class="prompt-btn" id="prompt-allow-btn">Allow Location</button>
+            <button class="prompt-btn secondary" id="prompt-manual-btn">Enter Manually</button>
+        </div>
+    </div>
+
+    <!-- jQuery CDN -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Leaflet JS (OpenStreetMap) — NO API KEY NEEDED -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
